@@ -43,7 +43,7 @@ expected-unparsable =
   cannot-parse(
     {
       exn: ERR.parse-error-eof(
-          S.srcloc(path, 3, 1, 13, 3, 1, 13)),
+          S.srcloc(path, 3, 1, 13, 3, 1, 13, false)),
       message: "There were 0 potential parses.\n" +
         "Parse failed, next token is <end of file> at " + path + ", 3:1-3:1"
     },

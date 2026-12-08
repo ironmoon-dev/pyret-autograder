@@ -27,7 +27,7 @@ provide *
 fun src-available(srcloc :: SL.Srcloc) -> Boolean:
   cases(SL.Srcloc) srcloc:
     | builtin(module-name) => false
-    | srcloc(source, _, _, _, _, _, _) =>
+    | srcloc(source, _, _, _, _, _, _, _) =>
       FS.exists(source) and FL.is-file(source)
   end
 end
@@ -41,7 +41,7 @@ fun extract-srcloc(srcloc :: SL.Srcloc) -> {String; String; String}:
 
   cases(SL.Srcloc) srcloc block:
     | builtin(_) => raise("unexpected builtin srcloc")
-    | srcloc(source, sline, scol, _, eline, ecol, _) =>
+    | srcloc(source, sline, scol, _, eline, ecol, _, _) =>
       content = FS.read-file-string(source)
       lines = string-split-all(content, "\n")
       relevant = lines

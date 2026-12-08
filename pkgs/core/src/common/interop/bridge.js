@@ -42,8 +42,8 @@
 
       return foreignRt.ffi.cases(fgmf(srclocM, "is-Srcloc"), "Srcloc", foreignSrcloc, {
         builtin: (moduleName) => gmf(srcloc, "builtin").app(moduleName),
-        srcloc: (source, sline, scol, schar, eline, ecol, echar) =>
-          gmf(srcloc, "srcloc").app(source, sline, scol, schar, eline, ecol, echar),
+        srcloc: (source, sline, scol, schar, eline, ecol, echar, synthetic) =>
+          gmf(srcloc, "srcloc").app(source, sline, scol, schar, eline, ecol, echar, synthetic),
       });
     }
 

@@ -142,7 +142,7 @@ fun dummy-loc() -> SL.Srcloc block:
   easiest way around both of these is just to fake the line number every time.
   ```
   next-line := next-line + 1
-  SL.srcloc(dummy-file-name, next-line, 0, 0, next-line, 0, 0)
+  SL.srcloc(dummy-file-name, next-line, 0, 0, next-line, 0, 0, false)
 end
 
 fun input-set-name(fn :: String) -> String:
@@ -326,6 +326,7 @@ fun instrument(
     # end
     A.s-fun(
       dummy-loc(),
+      dummy-loc(),
       at-least-util,
       [list:],
       [list:
@@ -428,12 +429,12 @@ fun wrap-function(
   | none => none
   | some(student-fn) =>
     cases (A.Expr) student-fn:
-    | s-fun(l, name, params, args, ann, doc, body, check-loc, checks, blocky) =>
+    | s-fun(l, name-l, name, params, args, ann, doc, body, check-loc, checks, blocky) =>
       all-args = remove-underscore-args(fn, args)
       all-args-ids = args-to-ids(all-args)
       student-fn-name = "$autograder-student-" + fn
       new-inner-body = fix-recursion(body, fn, student-fn-name)
-      inner = A.s-fun(l, student-fn-name, params, args, ann, doc, new-inner-body, none, none, blocky)
+      inner = A.s-fun(l, name-l.as-synthetic(), student-fn-name, params, args, ann, doc, new-inner-body, none, none, blocky)
       shadowed = inner.visit(V.shadow-visitor)
 
       inputs = input-set-name(fn)
@@ -654,7 +655,7 @@ fun wrap-function(
           )
         ]
       )
-      new-fn = A.s-fun(l, fn, params, all-args, ann, "", new-body, check-loc, checks, true)
+      new-fn = A.s-fun(l, name-l, fn, params, all-args, ann, "", new-body, check-loc, checks, true)
       replaced = student.visit(V.make-fun-splicer(new-fn))
       some(replaced)
     | else => none
@@ -833,7 +834,7 @@ fun fix-recursion(body :: A.Expr, fn :: String, new-name :: String) -> A.Expr:
         A.s-for(l, iter, new-bindings, ann, body.visit(expr-visitor), blocky)
       end
     end,
-    method s-fun(self, l, name, params, args, ann, doc, shadow body, check-loc, checks, blocky):
+    method s-fun(self, l, name-l, name, params, args, ann, doc, shadow body, check-loc, checks, blocky):
       fun-like(l, name, params, args, ann, doc, body, check-loc, checks, blocky, A.s-fun)
     end,
     method s-lam(self, l, name, params, args, ann, doc, shadow body, check-loc, checks, blocky):

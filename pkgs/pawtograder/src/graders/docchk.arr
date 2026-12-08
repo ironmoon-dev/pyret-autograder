@@ -69,7 +69,7 @@ fun find-docs(
     | empty => fn-not-defined(fn-name)
     | link(st, rest) =>
       cases (A.Expr) st:
-        | s-fun(_, actual-name, _, args, _, doc, _, _, _, _) =>
+        | s-fun(_, _, actual-name, _, args, _, doc, _, _, _, _) =>
           if actual-name == fn-name:
             if string-length(doc) >= MIN-DOC-LEN:
               docs-present

@@ -33,13 +33,13 @@ import ast as A
 fun make-fun-splicer(fun-to-splice):
   A.default-map-visitor.{
     is-top-level : true,
-    method s-fun(self, l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
+    method s-fun(self, l, name-l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
       is-top-level = self.is-top-level
       shadow self = self.{ is-top-level: false }
       if (name == fun-to-splice.name) and is-top-level:
-        A.s-fun(l, name, fun-to-splice.params, fun-to-splice.args, fun-to-splice.ann, fun-to-splice.doc, fun-to-splice.body, fun-to-splice._check-loc, self.option(_check), fun-to-splice.blocky)
+        A.s-fun(l, name-l, name, fun-to-splice.params, fun-to-splice.args, fun-to-splice.ann, fun-to-splice.doc, fun-to-splice.body, fun-to-splice._check-loc, self.option(_check), fun-to-splice.blocky)
       else:
-        A.s-fun(l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc, self.option(_check), blocky)
+        A.s-fun(l, name-l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc, self.option(_check), blocky)
       end
     end
   }
@@ -59,8 +59,8 @@ fun make-fun-extractor(target-name) block:
   var target = none
   A.default-map-visitor.{
     method get-target(self): target end,
-    method s-fun(self, l, name, params, args, ann, doc, body, _check-loc, _check, blocky) block:
-      visited = A.s-fun(l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc, self.option(_check), blocky)
+    method s-fun(self, l, name-l, name, params, args, ann, doc, body, _check-loc, _check, blocky) block:
+      visited = A.s-fun(l, name-l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc, self.option(_check), blocky)
       when target-name == name:
         target := some(visited)
       end
@@ -100,8 +100,8 @@ fun make-check-filter(pred :: (String -> Boolean)):
       end
     end,
 
-    method s-fun(self, l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
-      A.s-fun(l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc,
+    method s-fun(self, l, name-l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
+      A.s-fun(l, name-l, name, params, args.map(_.visit(self)), ann.visit(self), doc, body.visit(self), _check-loc,
         if pred(name): self.option(_check) else: none end, blocky)
     end
   }

@@ -32,13 +32,13 @@ end
 
 fun keys-used-in(index :: NI.NameIndex, l :: A.Loc) -> List<String>:
   for L.filter-map(s from raw-array-to-list(index.sites)):
-    if NI.holds(l, s.l): some(s.atom.key()) else: none end
+    if l.contains(s.l): some(s.atom.key()) else: none end
   end
 end
 
 fun keys-bound-in(index :: NI.NameIndex, l :: A.Loc) -> List<String>:
   for filter(k from index.definitions.keys-list()):
-    index.definitions.get-value(k).any(NI.holds(l, _))
+    index.definitions.get-value(k).any(l.contains(_))
   end
 end
 
@@ -48,10 +48,7 @@ end
 
 fun key-locs(index :: NI.NameIndex, key :: String) -> List<A.Loc>:
   doc: "Where key is bound and where it is looked up."
-  uses = for L.filter-map(s from raw-array-to-list(index.sites)):
-    if s.atom.key() == key: some(s.l) else: none end
-  end
-  index.definitions.get(key).or-else(empty) + uses
+  index.written.get(key).or-else(empty)
 end
 
 fun statements(program :: A.Program, index :: NI.NameIndex) -> List<Statement>:
@@ -105,7 +102,7 @@ end
 fun value-names(e :: A.Expr) -> List<{String; A.Loc}>:
   doc: "The value names a top-level statement binds, each with its binder's loc."
   cases(A.Expr) e:
-    | s-fun(l, name, _, _, _, _, _, _, _, _) => [list: {name; l}]
+    | s-fun(_, name-l, name, _, _, _, _, _, _, _, _) => [list: {name; name-l}]
     | s-let(_, b, _, _) => bind-names(b)
     | s-var(_, b, _) => bind-names(b)
     | s-rec(_, b, _) => bind-names(b)
@@ -120,7 +117,7 @@ end
 fun type-name(e :: A.Expr) -> Option<String>:
   doc: "The type a top-level data, type or newtype statement defines."
   cases(A.Expr) e:
-    | s-data(_, name, _, _, _, _, _, _) => some(name)
+    | s-data(_, _, name, _, _, _, _, _, _) => some(name)
     | s-type(_, name, _, _) => some(name.toname())
     | s-newtype(_, name, _) => some(name.toname())
     | else => none
@@ -136,8 +133,8 @@ fun renamer(new-names :: SD.StringDict<String>):
   doc: "Renames each name and fun whose loc's key new-names holds."
   A.default-map-visitor.{
     method s-name(self, l, s): A.s-name(l, new-names.get(l.key()).or-else(s)) end,
-    method s-fun(self, l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
-      A.s-fun(l, new-names.get(l.key()).or-else(name), params, args.map(_.visit(self)), ann.visit(self),
+    method s-fun(self, l, name-l, name, params, args, ann, doc, body, _check-loc, _check, blocky):
+      A.s-fun(l, name-l, new-names.get(name-l.key()).or-else(name), params, args.map(_.visit(self)), ann.visit(self),
         doc, body.visit(self), _check-loc, self.option(_check), blocky)
     end
   }
@@ -185,8 +182,8 @@ end
 fun with-where(f :: A.Expr, donor :: Option<A.Expr>) -> A.Expr:
   doc: "The fun f at the fun donor's loc with donor's where block, or with no where block."
   cases(Option) donor:
-    | none => A.s-fun(f.l, f.name, f.params, f.args, f.ann, f.doc, f.body, none, none, f.blocky)
-    | some(g) => A.s-fun(g.l, f.name, f.params, f.args, f.ann, f.doc, f.body, g._check-loc, g._check, f.blocky)
+    | none => A.s-fun(f.l, f.name-l, f.name, f.params, f.args, f.ann, f.doc, f.body, none, none, f.blocky)
+    | some(g) => A.s-fun(g.l, g.name-l, f.name, f.params, f.args, f.ann, f.doc, f.body, g._check-loc, g._check, f.blocky)
   end
 end
 
@@ -210,7 +207,7 @@ end
 fun type-defined-names(e :: A.Expr) -> List<String>:
   doc: "The names a data, type or newtype statement defines: types, constructors and their predicates."
   cases(A.Expr) e:
-    | s-data(_, name, _, _, variants, _, _, _) =>
+    | s-data(_, _, name, _, _, variants, _, _, _) =>
       for fold(acc from [list: name, "is-" + name], v from variants): link(v.name, link("is-" + v.name, acc)) end
     | s-type(_, name, _, _) => [list: name.toname()]
     | s-newtype(_, name, namet) => [list: name.toname(), namet.toname()]

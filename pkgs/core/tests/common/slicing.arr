@@ -24,7 +24,7 @@ include either
 fun top-level-names(program :: A.Program) -> List<String>:
   for map(e from program.block.stmts):
     cases(A.Expr) e:
-      | s-fun(_, name, _, _, _, _, _, _, _, _) => name
+      | s-fun(_, _, name, _, _, _, _, _, _, _, _) => name
       | s-let(_, b, _, _) => b.id.toname()
       | else => "other"
     end

@@ -160,7 +160,7 @@ fun name-index(program :: A.Program) -> Either<List<CS.CompileResult>, NI.NameIn
     method on-compile(self, compiled, loadable, trace) block:
       when compiled.uri() == locator.uri():
         found := cases(CS.CompileResult) loadable.result-printer:
-          | ok(_) => right(trace.find(lam(p): p.name == "Resolved names" end).value.result.name-index)
+          | ok(_) => right(trace.find(lam(p): p.name == "Resolved names" end).value.result.name-index())
           | err(_) => left([list: loadable.result-printer])
         end
       end

@@ -91,7 +91,7 @@ fun check-fun-names(ast :: A.Program) block:
   var violations = [list:]
 
   visitor = A.default-iter-visitor.{
-    method s-fun(self, l, name, _, _, _, _, body, _, _check, _):
+    method s-fun(self, l, name-l, name, _, _, _, _, body, _, _check, _):
       if not(is-valid-name(false, name)) block:
         line = l.start-line
         violations := link(violation(line, function-name(name)), violations)
@@ -136,7 +136,7 @@ fun check-tl-fun-spacing(ast :: A.Program):
           for fold({prev-end; prev-fun; violations} from {-1; false; [list:]},
                    stmt from stmts):
             cases(A.Expr) stmt:
-              | s-fun(l, _, _, _, _, _, _, _, _, _) =>
+              | s-fun(l, _, _, _, _, _, _, _, _, _, _) =>
                 start = l.start-line
                 _end = l.end-line
                 if (start - prev-end) < 2:

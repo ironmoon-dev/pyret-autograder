@@ -72,7 +72,7 @@ fun find-def(
     | empty => some(fn-not-defined(expected-name, expected-arity))
     | link(st, rest) =>
       cases (A.Expr) st:
-        | s-fun(_, actual-name, _, args, _, _, _, _, _, _) =>
+        | s-fun(_, _, actual-name, _, args, _, _, _, _, _, _) =>
           if actual-name == expected-name:
             actual-arity = args.length()
             if actual-arity == expected-arity:
